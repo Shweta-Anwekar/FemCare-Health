@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FemCare - Your Smart Period Companion</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff9bce;
+            --primary-dark: #ff6bb3;
+            --secondary: #ffd4e8;
+            --accent: #ff5da2;
+            --bg-light: #fff5f9;
+            --bg-white: #ffffff;
+            --text-dark: #2d2d2d;
+            --text-light: #666;
+            --shadow: rgba(255, 107, 179, 0.2);
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fff0f6 0%, #ffe8f5 50%, #ffd4e8 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 155, 206, 0.1) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Login Page Styles */
+        .login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            background: var(--bg-white);
+            border-radius: 30px;
+            box-shadow: 0 30px 80px var(--shadow);
+            overflow: hidden;
+            max-width: 1100px;
+            width: 100%;
+            animation: slideUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-left {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-left::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: -100px;
+            left: -100px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .login-left::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            bottom: -50px;
+            right: -50px;
+            animation: float 8s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .login-left-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .login-left h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .login-left p {
+            font-size: 18px;
+            opacity: 0.95;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .feature-list {
+            text-align: left;
+            margin-top: 40px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 20px;
+        }
+
+        .login-right {
+            padding: 50px 45px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .login-right::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .login-right::-webkit-scrollbar-track {
+            background: var(--bg-light);
+        }
+
+        .login-right::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .logo h2 {
+            color: var(--primary-dark);
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .logo p {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+            background: var(--bg-light);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(255, 155, 206, 0.1);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--text-light);
+            transition: color 0.3s;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px var(--shadow);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #fff5f9 0%, #ffe8f5 100%);
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .info-box p {
+            font-size: 12px;
+            color: var(--text-light);
+            line-height: 1.6;
+            margin-bottom: 5px;
+        }
+
+        .toggle-form {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .toggle-form a {
+            color: var(--primary-dark);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .toggle-form a:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Dashboard styles - keeping all existing dashboard CSS from original code */
+        .dashboard {
+            display: none;
+        }
+
+        .top-nav {
+            background: var(--bg-white);
+            padding: 20px 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .user-details h3 {
+            color: var(--text-dark);
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .user-details p {
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .icon-btn {
+            width: 45px;
+            height: 45px;
+            background: var(--bg-light);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+
+        .icon-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .logout-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff5da2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.3);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--bg-white);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px var(--shadow);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .card-header h3 {
+            color: var(--text-dark);
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            font-size: 24px;
+        }
+
+        .card-badge {
+            padding: 6px 12px;
+            background: var(--bg-light);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .bmi-card {
+            grid-column: span 4;
+        }
+
+        .bmi-display {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .bmi-value {
+            font-size: 56px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .bmi-category {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .bmi-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .bmi-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .bmi-detail-item {
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .bmi-detail-item .label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .bmi-detail-item .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .bmi-chart {
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--bg-light);
+            border-radius: 12px;
+        }
+
+        .bmi-range {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .bmi-range .color-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+
+        .bmi-range.underweight .color-box { background: #60a5fa; }
+        .bmi-range.normal .color-box { background: var(--success); }
+        .bmi-range.overweight .color-box { background: var(--warning); }
+        .bmi-range.obese .color-box { background: var(--danger); }
+
+        .cycle-card {
+            grid-column: span 8;
+        }
+
+        .cycle-visual {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .cycle-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 20px 60px var(--shadow);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .cycle-circle::after {
+            content: '';
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border: 3px dashed var(--primary);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+
+        .cycle-circle .day {
+            font-size: 56px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .cycle-circle .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .cycle-details {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .detail-item {
+            background: var(--bg-light);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .detail-item .label {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .detail-item .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .phase-timeline {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .phase-item {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            background: var(--bg-light);
+            border-radius: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .phase-item:hover {
+            background: white;
+            box-shadow: 0 10px 30px var(--shadow);
+            transform: translateY(-5px);
+        }
+
+        .phase-item.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .phase-item .icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .phase-item .name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .phase-item .days {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .stats-card {
+            grid-column: span 4;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 30px;
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: -50px;
+            right: -50px;
+        }
+
+        .stat-box h4 {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-box .big-number {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-box .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .mini-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .mini-stat {
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .mini-stat .number {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+
+        .mini-stat .label {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .symptoms-card {
+            grid-column: span 6;
+        }
+
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .symptom-btn {
+            padding: 15px;
+            border: 2px solid #f0f0f0;
+            background: var(--bg-light);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .symptom-btn .emoji {
+            font-size: 28px;
+        }
+
+        .symptom-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .symptom-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-color: var(--primary-dark);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .tips-card {
+            grid-column: span 6;
+        }
+
+        .tips-container {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .tips-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .tips-container::-webkit-scrollbar-track {
+            background: var(--bg-light);
+            border-radius: 10px;
+        }
+
+        .tips-container::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .tip-item {
+            background: var(--bg-light);
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            align-items: start;
+            gap: 12px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .tip-item .icon {
+            font-size: 20px;
+            margin-top: 2px;
+        }
+
+        .tip-item .text {
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-dark);
+        }
+
+        .calendar-card {
+            grid-column: span 12;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-light);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 10px;
+        }
+
+        .calendar-day:hover {
+            background: white;
+            box-shadow: 0 5px 20px var(--shadow);
+            transform: translateY(-2px);
+        }
+
+        .calendar-day.header {
+            font-weight: 600;
+            color: var(--primary-dark);
+            cursor: default;
+            background: transparent;
+        }
+
+        .calendar-day.period {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff5da2 100%);
+            color: white;
+        }
+
+        .calendar-day.ovulation {
+            background: linear-gradient(135deg, #ffb3d9 0%, #ff9bce 100%);
+            color: white;
+        }
+
+        .calendar-day.fertile {
+            background: linear-gradient(135deg, #ffd4e8 0%, #ffb3d9 100%);
+        }
+
+        .calendar-day .number {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .calendar-day .marker {
+            font-size: 8px;
+            margin-top: 4px;
+        }
+
+        .chat-card {
+            grid-column: span 12;
+        }
+
+        .chat-container {
+            background: linear-gradient(135deg, #fff5f9 0%, #ffe8f5 100%);
+            border-radius: 20px;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .chat-avatar {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .chat-info h3 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .chat-info p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .chat-status {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 70%;
+            animation: messageSlide 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+        }
+
+        .message-content {
+            padding: 16px 20px;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .message.ai .message-content {
+            background: white;
+            color: var(--text-dark);
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .message.ai .message-time {
+            text-align: left;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 6px;
+            padding: 16px 20px;
+            background: white;
+            border-radius: 20px;
+            width: fit-content;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .chat-input-area {
+            padding: 25px 30px;
+            background: white;
+            border-top: 2px solid var(--bg-light);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .chat-input-wrapper textarea {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid var(--bg-light);
+            border-radius: 15px;
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+            resize: none;
+            transition: all 0.3s;
+            max-height: 120px;
+        }
+
+        .chat-input-wrapper textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 155, 206, 0.1);
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px var(--shadow);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 10px 16px;
+            background: var(--bg-light);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .quick-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary-dark);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h3 {
+            color: var(--text-dark);
+            font-size: 24px;
+        }
+
+        .close-modal {
+            width: 35px;
+            height: 35px;
+            background: var(--bg-light);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        @media (max-width: 1024px) {
+            .login-container {
+                grid-template-columns: 1fr;
+            }
+
+            .login-left {
+                padding: 40px 30px;
+            }
+
+            .feature-list {
+                display: none;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+
+            .cycle-card, .bmi-card {
+                grid-column: span 6;
+            }
+
+            .stats-card, .symptoms-card, .tips-card {
+                grid-column: span 6;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cycle-card, .stats-card, .symptoms-card, .tips-card, .calendar-card, .chat-card, .bmi-card {
+                grid-column: span 1;
+            }
+
+            .cycle-visual {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .cycle-details {
+                grid-template-columns: 1fr;
+            }
+
+            .phase-timeline {
+                flex-direction: column;
+            }
+
+            .symptoms-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .top-nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .chat-container {
+                height: 500px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Signup Page -->
+    <div id="loginPage" class="login-page">
+        <div class="login-container">
+            <div class="login-left">
+                <div class="login-left-content">
+                    <h1>🌸 FemCare</h1>
+                    <p>Aapki Smart Period Companion - AI ke saath apni health ko samjhein aur manage karein</p>
+                    
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <div class="feature-icon">📅</div>
+                            <div>Accurate Period Prediction</div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">🤖</div>
+                            <div>AI-Powered Health Buddy</div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">⚖️</div>
+                            <div>BMI Calculator & Health Insights</div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">📊</div>
+                            <div>Excel Export & Analytics</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="login-right">
+                <!-- Login Form -->
+                <div id="loginFormContainer">
+                    <div class="logo">
+                        <div class="logo-icon">💕</div>
+                        <h2>Welcome Back!</h2>
+                        <p>Login karein apne account mein</p>
+                    </div>
+
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="loginEmail">Email Address *</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">📧</span>
+                                <input type="email" id="loginEmail" required placeholder="your@email.com">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loginPassword">Password *</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🔒</span>
+                                <input type="password" id="loginPassword" required placeholder="Enter your password">
+                                <span class="password-toggle" onclick="togglePassword('loginPassword')">👁️</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Login Karein 🚀</button>
+
+                        <div class="toggle-form">
+                            <p>Naya user hain? <a onclick="showSignupForm()">Signup karein</a></p>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Signup Form -->
+                <div id="signupFormContainer" class="hidden">
+                    <div class="logo">
+                        <div class="logo-icon">💕</div>
+                        <h2>Create Account!</h2>
+                        <p>Apni journey shuru karein</p>
+                    </div>
+
+                    <form id="signupForm" action="s" method="POST">
+                        <div class="form-group">
+                            <label for="signupName">Aapka Naam *</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">👤</span>
+                                <input type="text" id="signupName" name="signupName" required placeholder="Apna naam enter karein">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signupEmail">Email Address *</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">📧</span>
+                                <input type="email" id="signupEmail" name="signupEmail" placeholder="your@email.com">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signupPassword">Password *</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🔒</span>
+                                <input type="password" id="signupPassword" name="signupPassword" required placeholder="Strong password banayein" minlength="6">
+                                <span class="password-toggle" onclick="togglePassword('signupPassword')">👁️</span>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="age">Umar *</label>
+                                <div class="input-wrapper">
+                                    <span class="input-icon">🎂</span>
+                                    <input type="number" id="age"  name="age" required placeholder="18" min="12" max="60">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="height">Height (cm) *</label>
+                                <div class="input-wrapper">
+                                    <span class="input-icon">📏</span>
+                                    <input type="number" id="height" name="height" required placeholder="160" min="100" max="220">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="weight">Weight (kg) *</label>
+                                <div class="input-wrapper">
+                                    <span class="input-icon">⚖️</span>
+                                    <input type="number" id="weight" name="weight" required placeholder="55" min="30" max="200" step="0.1">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lastPeriodDate">Aakhri Period *</label>
+                                <div class="input-wrapper">
+                                    <span class="input-icon">📅</span>
+                                    <input type="date" id="lastPeriodDate" name="lastPeriodDate" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cycleLength">Cycle Length (Days) *</label>
+                                <div class="input-wrapper">
+                                    <span class="input-icon">🔄</span>
+                                    <input type="number" id="cycleLength" name="cycleLength" required placeholder="28" min="21" max="35" value="28">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="periodDuration">Period Duration *</label>
+                                <div class="input-wrapper">
+                                    <span class="input-icon">⏱️</span>
+                                    <input type="number" id="periodDuration" name="periodDuration" required placeholder="5" min="2" max="10" value="5">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Account Banayein 🚀</button>
+
+                        <div class="info-box">
+                            <p>🔒 Aapki privacy hamari priority hai</p>
+                            <p>📊 BMI calculation automatically hogi</p>
+                            <p>📥 Data ko Excel mein download kar sakte hain</p>
+                        </div>
+
+                        <div class="toggle-form">
+                            <p>Already have an account? <a onclick="showLoginForm()">Login karein</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard (keeping all existing dashboard HTML) -->
+    <div id="dashboard" class="dashboard container">
+        <div class="top-nav">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar"></div>
+                <div class="user-details">
+                    <h3 id="userName">User</h3>
+                    <p id="userStatus">Cycle tracking active</p>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <button class="icon-btn" onclick="openApiSettings()" title="AI Settings">⚙️</button>
+                <button class="icon-btn" onclick="refreshData()" title="Refresh">🔄</button>
+                <button class="icon-btn" onclick="exportToExcel()" title="Export to Excel">📥</button>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card bmi-card">
+                <div class="card-header">
+                    <h3><span class="card-icon">⚖️</span> BMI Health Report</h3>
+                    <span class="card-badge" id="bmiBadge">Healthy</span>
+                </div>
+
+                <div class="bmi-display">
+                    <div class="bmi-value" id="bmiValue">0.0</div>
+                    <div class="bmi-category" id="bmiCategory">Normal</div>
+                    <div class="bmi-subtitle">Body Mass Index</div>
+                </div>
+
+                <div class="bmi-details">
+                    <div class="bmi-detail-item">
+                        <div class="label">Height</div>
+                        <div class="value" id="heightDisplay">-</div>
+                    </div>
+                    <div class="bmi-detail-item">
+                        <div class="label">Weight</div>
+                        <div class="value" id="weightDisplay">-</div>
+                    </div>
+                    <div class="bmi-detail-item">
+                        <div class="label">Ideal Weight</div>
+                        <div class="value" id="idealWeight">-</div>
+                    </div>
+                    <div class="bmi-detail-item">
+                        <div class="label">Weight Status</div>
+                        <div class="value" id="weightStatus">-</div>
+                    </div>
+                </div>
+
+                <div class="bmi-chart">
+                    <div class="bmi-range underweight">
+                        <div class="color-box"></div>
+                        <div>Underweight: &lt; 18.5</div>
+                    </div>
+                    <div class="bmi-range normal">
+                        <div class="color-box"></div>
+                        <div>Normal: 18.5 - 24.9</div>
+                    </div>
+                    <div class="bmi-range overweight">
+                        <div class="color-box"></div>
+                        <div>Overweight: 25 - 29.9</div>
+                    </div>
+                    <div class="bmi-range obese">
+                        <div class="color-box"></div>
+                        <div>Obese: ≥ 30</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card cycle-card">
+                <div class="card-header">
+                    <h3><span class="card-icon">📊</span> Aapka Cycle Dashboard</h3>
+                    <span class="card-badge">Live Tracking</span>
+                </div>
+
+                <div class="cycle-visual">
+                    <div class="cycle-circle">
+                        <div class="day" id="cycleDay">1</div>
+                        <div class="label">Cycle Day</div>
+                    </div>
+
+                    <div class="cycle-details">
+                        <div class="detail-item">
+                            <div class="label">Last Period</div>
+                            <div class="value" id="lastPeriodDisplay">-</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="label">Next Period</div>
+                            <div class="value" id="nextPeriodDisplay">-</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="label">Cycle Length</div>
+                            <div class="value" id="cycleLengthDisplay">28 days</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="label">Current Phase</div>
+                            <div class="value" id="currentPhaseDisplay">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="phase-timeline">
+                    <div class="phase-item" id="phase1">
+                        <div class="icon">🩸</div>
+                        <div class="name">Menstrual</div>
+                        <div class="days">Day 1-5</div>
+                    </div>
+                    <div class="phase-item" id="phase2">
+                        <div class="icon">🌱</div>
+                        <div class="name">Follicular</div>
+                        <div class="days">Day 6-13</div>
+                    </div>
+                    <div class="phase-item" id="phase3">
+                        <div class="icon">✨</div>
+                        <div class="name">Ovulation</div>
+                        <div class="days">Day 14-16</div>
+                    </div>
+                    <div class="phase-item" id="phase4">
+                        <div class="icon">🌙</div>
+                        <div class="name">Luteal</div>
+                        <div class="days">Day 17-28</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card stats-card">
+                <div class="card-header">
+                    <h3><span class="card-icon">📈</span> Statistics</h3>
+                </div>
+
+                <div class="stat-box">
+                    <h4>Next Period In</h4>
+                    <div class="big-number" id="daysUntilNext">-</div>
+                    <div class="subtitle">days remaining</div>
+                </div>
+
+                <div class="mini-stats">
+                    <div class="mini-stat">
+                        <div class="number" id="ovulationDays">-</div>
+                        <div class="label">Ovulation in</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="number" id="avgCycle">28</div>
+                        <div class="label">Avg Cycle</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card symptoms-card">
+                <div class="card-header">
+                    <h3><span class="card-icon">💊</span> Symptoms Tracker</h3>
+                    <span class="card-badge" id="symptomCount">0 Selected</span>
+                </div>
+
+                <div class="symptoms-grid">
+                    <button class="symptom-btn" onclick="toggleSymptom(this, 'Cramps')">
+                        <span class="emoji">😰</span>
+                        <span>Cramps</span>
+                    </button>
+                    <button class="symptom-btn" onclick="toggleSymptom(this, 'Headache')">
+                        <span class="emoji">🤕</span>
+                        <span>Headache</span>
+                    </button>
+                    <button class="symptom-btn" onclick="toggleSymptom(this, 'Mood Swings')">
+                        <span class="emoji">😫</span>
+                        <span>Mood Swings</span>
+                    </button>
+                    <button class="symptom-btn" onclick="toggleSymptom(this, 'Fatigue')">
+                        <span class="emoji">😩</span>
+                        <span>Fatigue</span>
+                    </button>
+                    <button class="symptom-btn" onclick="toggleSymptom(this, 'Nausea')">
+                        <span class="emoji">🤢</span>
+                        <span>Nausea</span>
+                    </button>
+                    <button class="symptom-btn" onclick="toggleSymptom(this, 'Back Pain')">
+                        <span class="emoji">😔</span>
+                        <span>Back Pain</span>
+                    </button>
+                    <button class="symptom-btn" onclick="toggleSymptom(this, 'Bloating')">
+                        <span class="emoji">😣</span>
+                        <span>Bloating</span>
+                    </button>
+                    <button class="symptom-btn" onclick="toggleSymptom(this, 'Cravings')">
+                        <span class="emoji">🍫</span>
+                        <span>Cravings</span>
+                    </button>
+                    <button class="symptom-btn" onclick="toggleSymptom(this, 'Acne')">
+                        <span class="emoji">😖</span>
+                        <span>Acne</span>
+                    </button>
+                </div>
+
+                <button class="analyze-btn" onclick="analyzeSymptoms()">Analyze Karein 🔍</button>
+            </div>
+
+            <div class="card tips-card">
+                <div class="card-header">
+                    <h3><span class="card-icon">💡</span> Personalized Tips</h3>
+                </div>
+
+                <div class="tips-container" id="tipsContainer">
+                    <div class="tip-item">
+                        <div class="icon">💧</div>
+                        <div class="text">Roz kam se kam 8-10 glass paani piyein hydrated rehne ke liye</div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="icon">🧘‍♀️</div>
+                        <div class="text">Light yoga aur stretching exercises cramps ko kam karte hain</div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="icon">🥗</div>
+                        <div class="text">Iron-rich foods jaise palak, dates aur pomegranate khayein</div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="icon">😴</div>
+                        <div class="text">7-8 ghante ki quality sleep bahut zaroori hai</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card calendar-card">
+                <div class="card-header">
+                    <h3><span class="card-icon">📅</span> Monthly Calendar</h3>
+                    <span class="card-badge" id="currentMonth">-</span>
+                </div>
+                <div class="calendar" id="calendar"></div>
+            </div>
+
+            <div class="card chat-card">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <div class="chat-avatar">🤖</div>
+                        <div class="chat-info">
+                            <h3>Sakhi - Your AI Health Buddy</h3>
+                            <p>Powered by Google Gemini AI</p>
+                        </div>
+                        <div class="chat-status">
+                            <span class="status-dot"></span>
+                            <span>Online</span>
+                        </div>
+                    </div>
+
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai">
+                            <div class="message-content">
+                                Namaste! Main Sakhi hun, aapki AI health buddy! Main aapki periods, health, symptoms, BMI aur wellbeing ke baare mein koi bhi sawaal ka jawab de sakti hun. Aap mujhse Hindi ya English mein baat kar sakti hain. Kaise madad kar sakti hun aapki?
+                            </div>
+                            <div class="message-time" id="welcomeTime"></div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <div class="quick-actions">
+                            <button class="quick-btn" onclick="sendQuickMessage('Meri next period kab aayegi?')">📅 Next period kab?</button>
+                            <button class="quick-btn" onclick="sendQuickMessage('Meri BMI kaisi hai?')">⚖️ BMI status</button>
+                            <button class="quick-btn" onclick="sendQuickMessage('Period pain ke liye kya karoon?')">💊 Pain relief tips</button>
+                            <button class="quick-btn" onclick="sendQuickMessage('Diet mein kya khana chahiye?')">🥗 Diet tips</button>
+                        </div>
+                        <div class="chat-input-wrapper">
+                            <textarea id="chatInput" placeholder="Yahan apna message type karein..." rows="1" onkeydown="handleChatEnter(event)"></textarea>
+                            <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Settings Modal -->
+    <div id="apiModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🤖 AI Settings</h3>
+                <button class="close-modal" onclick="closeApiSettings()">×</button>
+            </div>
+            
+            <div class="form-group">
+                <label for="geminiApiKey">Google Gemini API Key</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔑</span>
+                    <input type="password" id="geminiApiKey" placeholder="Enter your Gemini API key">
+                </div>
+            </div>
+
+            <div class="info-box">
+                <p><strong>📝 API Key kaise lein:</strong></p>
+                <p>1. Visit: <a href="https://makersuite.google.com/app/apikey" target="_blank" style="color: var(--primary-dark);">Google AI Studio</a></p>
+                <p>2. "Create API Key" par click karein</p>
+                <p>3. API key copy karke yahan paste karein</p>
+            </div>
+
+            <button class="btn-primary" onclick="saveApiKey()">Save API Key</button>
+        </div>
+    </div>
+
+    <script>
+        let userData = {};
+        let selectedSymptoms = [];
+        let geminiApiKey = '';
+        let users = {};
+
+        window.onload = function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('lastPeriodDate').setAttribute('max', today);
+            document.getElementById('welcomeTime').textContent = getCurrentTime();
+            
+            loadUsersFromStorage();
+            
+            const textarea = document.getElementById('chatInput');
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+        };
+
+        function loadUsersFromStorage() {
+            const stored = localStorage.getItem('femcareUsers');
+            if (stored) {
+                users = JSON.parse(stored);
+            }
+        }
+
+        function saveUsersToStorage() {
+            localStorage.setItem('femcareUsers', JSON.stringify(users));
+        }
+
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const toggle = field.nextElementSibling;
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                toggle.textContent = '🙈';
+            } else {
+                field.type = 'password';
+                toggle.textContent = '👁️';
+            }
+        }
+
+        function showLoginForm() {
+            document.getElementById('signupFormContainer').classList.add('hidden');
+            document.getElementById('loginFormContainer').classList.remove('hidden');
+        }
+
+        function showSignupForm() {
+            document.getElementById('loginFormContainer').classList.add('hidden');
+            document.getElementById('signupFormContainer').classList.remove('hidden');
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!users[email]) {
+                alert('❌ Email registered nahi hai! Pehle signup karein.');
+                return;
+            }
+            
+            if (users[email].password !== password) {
+                alert('❌ Password galat hai! Dobara try karein.');
+                return;
+            }
+            
+            userData = users[email];
+            showDashboard();
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const name = document.getElementById('signupName').value;
+            
+            if (users[email]) {
+                alert('❌ Email already registered hai! Login karein ya different email use karein.');
+                return;
+            }
+            
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const bmi = calculateBMI(height, weight);
+            
+            userData = {
+                name: name,
+                email: email,
+                password: password,
+                age: document.getElementById('age').value,
+                height: height,
+                weight: weight,
+                bmi: bmi,
+                lastPeriodDate: document.getElementById('lastPeriodDate').value,
+                cycleLength: parseInt(document.getElementById('cycleLength').value),
+                periodDuration: parseInt(document.getElementById('periodDuration').value),
+                loginDate: new Date().toISOString()
+            };
+            
+            users[email] = userData;
+            saveUsersToStorage();
+            
+            alert('✅ Account successfully created! Dashboard par redirect ho rahe hain...');
+            showDashboard();
+        });
+
+        function calculateBMI(height, weight) {
+            const heightInMeters = height / 100;
+            return (weight / (heightInMeters * heightInMeters)).toFixed(1);
+        }
+
+        function getBMICategory(bmi) {
+            if (bmi < 18.5) return 'Underweight';
+            if (bmi < 25) return 'Normal';
+            if (bmi < 30) return 'Overweight';
+            return 'Obese';
+        }
+
+        function getBMICategoryColor(category) {
+            switch(category) {
+                case 'Underweight': return '#60a5fa';
+                case 'Normal': return '#4ade80';
+                case 'Overweight': return '#fbbf24';
+                case 'Obese': return '#ef4444';
+                default: return '#4ade80';
+            }
+        }
+
+        function calculateIdealWeight(height) {
+            const heightInMeters = height / 100;
+            const minIdeal = (18.5 * heightInMeters * heightInMeters).toFixed(1);
+            const maxIdeal = (24.9 * heightInMeters * heightInMeters).toFixed(1);
+            return `${minIdeal}-${maxIdeal} kg`;
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            
+            const initial = userData.name.charAt(0).toUpperCase();
+            document.getElementById('userAvatar').textContent = initial;
+            document.getElementById('userName').textContent = `Namaste, ${userData.name}!`;
+            
+            updateBMIDisplay();
+            calculateCycleInfo();
+            generateCalendar();
+        }
+
+        function updateBMIDisplay() {
+            const bmi = userData.bmi;
+            const category = getBMICategory(bmi);
+            const color = getBMICategoryColor(category);
+            
+            document.getElementById('bmiValue').textContent = bmi;
+            document.getElementById('bmiCategory').textContent = category;
+            document.getElementById('bmiBadge').textContent = category;
+            document.getElementById('bmiBadge').style.background = color;
+            document.getElementById('bmiBadge').style.color = 'white';
+            
+            document.getElementById('heightDisplay').textContent = userData.height + ' cm';
+            document.getElementById('weightDisplay').textContent = userData.weight + ' kg';
+            document.getElementById('idealWeight').textContent = calculateIdealWeight(userData.height);
+            
+            if (category === 'Normal') {
+                document.getElementById('weightStatus').textContent = 'Perfect ✓';
+            } else if (category === 'Underweight') {
+                document.getElementById('weightStatus').textContent = 'Low';
+            } else if (category === 'Overweight') {
+                document.getElementById('weightStatus').textContent = 'High';
+            } else {
+                document.getElementById('weightStatus').textContent = 'Very High';
+            }
+            
+            const bmiDisplay = document.querySelector('.bmi-display');
+            bmiDisplay.style.background = `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)`;
+        }
+
+        function calculateCycleInfo() {
+            const lastPeriod = new Date(userData.lastPeriodDate);
+            const today = new Date();
+            const daysSinceLastPeriod = Math.floor((today - lastPeriod) / (1000 * 60 * 60 * 24));
+            const cycleDay = (daysSinceLastPeriod % userData.cycleLength) + 1;
+            
+            const nextPeriod = new Date(lastPeriod);
+            nextPeriod.setDate(lastPeriod.getDate() + userData.cycleLength);
+            const daysUntilPeriod = Math.ceil((nextPeriod - today) / (1000 * 60 * 60 * 24));
+            
+            const ovulationDate = new Date(nextPeriod);
+            ovulationDate.setDate(nextPeriod.getDate() - 14);
+            const daysUntilOvulation = Math.ceil((ovulationDate - today) / (1000 * 60 * 60 * 24));
+            
+            let currentPhase = '';
+            let phaseId = '';
+            
+            if (cycleDay >= 1 && cycleDay <= userData.periodDuration) {
+                currentPhase = 'Menstrual Phase';
+                phaseId = 'phase1';
+            } else if (cycleDay <= 13) {
+                currentPhase = 'Follicular Phase';
+                phaseId = 'phase2';
+            } else if (cycleDay >= 14 && cycleDay <= 16) {
+                currentPhase = 'Ovulation Phase';
+                phaseId = 'phase3';
+            } else {
+                currentPhase = 'Luteal Phase';
+                phaseId = 'phase4';
+            }
+            
+            document.getElementById('cycleDay').textContent = cycleDay;
+            document.getElementById('lastPeriodDisplay').textContent = formatDate(lastPeriod);
+            document.getElementById('nextPeriodDisplay').textContent = formatDate(nextPeriod);
+            document.getElementById('cycleLengthDisplay').textContent = userData.cycleLength + ' days';
+            document.getElementById('currentPhaseDisplay').textContent = currentPhase;
+            document.getElementById('daysUntilNext').textContent = daysUntilPeriod > 0 ? daysUntilPeriod : '0';
+            document.getElementById('ovulationDays').textContent = daysUntilOvulation > 0 ? daysUntilOvulation : '-';
+            
+            document.querySelectorAll('.phase-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(phaseId).classList.add('active');
+            
+            if (cycleDay >= 1 && cycleDay <= userData.periodDuration) {
+                document.getElementById('userStatus').textContent = 'Period active - Take care!';
+            } else if (daysUntilPeriod <= 7) {
+                document.getElementById('userStatus').textContent = 'Period approaching soon';
+            } else {
+                document.getElementById('userStatus').textContent = 'Cycle tracking active';
+            }
+        }
+
+        function formatDate(date) {
+            const options = { day: 'numeric', month: 'short', year: 'numeric' };
+            return date.toLocaleDateString('en-IN', options);
+        }
+
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function toggleSymptom(btn, symptom) {
+            btn.classList.toggle('active');
+            
+            if (btn.classList.contains('active')) {
+                if (!selectedSymptoms.includes(symptom)) {
+                    selectedSymptoms.push(symptom);
+                }
+            } else {
+                selectedSymptoms = selectedSymptoms.filter(s => s !== symptom);
+            }
+            
+            document.getElementById('symptomCount').textContent = selectedSymptoms.length + ' Selected';
+        }
+
+        function analyzeSymptoms() {
+            if (selectedSymptoms.length === 0) {
+                alert('Kripya pehle symptoms select karein!');
+                return;
+            }
+
+            const tips = [];
+            
+            if (selectedSymptoms.includes('Cramps')) {
+                tips.push({icon: '🌡️', text: 'Hot water bag use karein pet par - heat therapy cramps ko reduce karti hai'});
+                tips.push({icon: '🧘‍♀️', text: 'Child pose aur butterfly yoga poses try karein'});
+            }
+            
+            if (selectedSymptoms.includes('Headache')) {
+                tips.push({icon: '💧', text: 'Dehydration headache ka major cause hai - zyada paani piyein'});
+                tips.push({icon: '🌿', text: 'Peppermint tea ya chamomile tea headache relief deti hai'});
+            }
+            
+            if (selectedSymptoms.includes('Mood Swings')) {
+                tips.push({icon: '🎵', text: 'Relaxing music sunein ya meditation karein'});
+                tips.push({icon: '🏃‍♀️', text: 'Light exercise endorphins release karta hai jo mood improve karta hai'});
+            }
+            
+            if (selectedSymptoms.includes('Fatigue')) {
+                tips.push({icon: '⚡', text: 'Iron-rich foods: spinach, dates, pomegranate, beetroot khayein'});
+                tips.push({icon: '🍵', text: 'Green tea energy boost deti hai without caffeine overload'});
+            }
+            
+            if (selectedSymptoms.includes('Bloating')) {
+                tips.push({icon: '🥗', text: 'Salty aur processed foods avoid karein'});
+                tips.push({icon: '🚶‍♀️', text: '15-20 minute walk digestion improve karta hai'});
+            }
+
+            if (selectedSymptoms.includes('Nausea')) {
+                tips.push({icon: '🍋', text: 'Ginger tea ya lemon water nausea mein bahut effective hai'});
+                tips.push({icon: '🍪', text: 'Chhote chhote meals frequent intervals par khayein'});
+            }
+
+            if (selectedSymptoms.includes('Back Pain')) {
+                tips.push({icon: '🛁', text: 'Warm bath lein ya heating pad use karein'});
+                tips.push({icon: '💆‍♀️', text: 'Gentle back massage ya acupressure try karein'});
+            }
+
+            if (selectedSymptoms.includes('Acne')) {
+                tips.push({icon: '🧼', text: 'Face ko gentle cleanser se 2 times clean karein'});
+                tips.push({icon: '💧', text: 'Hydration aur proper sleep skin health ke liye zaroori hai'});
+            }
+
+            tips.push({icon: '💊', text: 'Agar symptoms severe hain toh gynecologist se consult karein'});
+            tips.push({icon: '📝', text: 'Regular symptoms track karna patterns samajhne mein help karta hai'});
+            
+            const container = document.getElementById('tipsContainer');
+            container.innerHTML = tips.map(tip => `
+                <div class="tip-item">
+                    <div class="icon">${tip.icon}</div>
+                    <div class="text">${tip.text}</div>
+                </div>
+            `).join('');
+            
+            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function generateCalendar() {
+            const calendar = document.getElementById('calendar');
+            const today = new Date();
+            const currentMonth = today.toLocaleString('default', { month: 'long', year: 'numeric' });
+            document.getElementById('currentMonth').textContent = currentMonth;
+            
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+            const startingDayOfWeek = firstDay.getDay();
+            
+            const lastPeriod = new Date(userData.lastPeriodDate);
+            const nextPeriod = new Date(lastPeriod);
+            nextPeriod.setDate(lastPeriod.getDate() + userData.cycleLength);
+            
+            const ovulationDate = new Date(nextPeriod);
+            ovulationDate.setDate(nextPeriod.getDate() - 14);
+            
+            let html = '';
+            
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            days.forEach(day => {
+                html += `<div class="calendar-day header">${day}</div>`;
+            });
+            
+            for (let i = 0; i < startingDayOfWeek; i++) {
+                html += '<div class="calendar-day"></div>';
+            }
+            
+            for (let day = 1; day <= lastDay.getDate(); day++) {
+                const currentDate = new Date(today.getFullYear(), today.getMonth(), day);
+                let classes = 'calendar-day';
+                let marker = '';
+                
+                if (currentDate >= lastPeriod && currentDate < new Date(lastPeriod.getTime() + userData.periodDuration * 24 * 60 * 60 * 1000)) {
+                    classes += ' period';
+                    marker = '🩸';
+                } else if (currentDate >= nextPeriod && currentDate < new Date(nextPeriod.getTime() + userData.periodDuration * 24 * 60 * 60 * 1000)) {
+                    classes += ' period';
+                    marker = '🩸';
+                } else if (currentDate.toDateString() === ovulationDate.toDateString()) {
+                    classes += ' ovulation';
+                    marker = '✨';
+                } else if (currentDate >= new Date(ovulationDate.getTime() - 5 * 24 * 60 * 60 * 1000) && 
+                          currentDate <= new Date(ovulationDate.getTime() + 1 * 24 * 60 * 60 * 1000)) {
+                    classes += ' fertile';
+                    marker = '💕';
+                }
+                
+                html += `
+                    <div class="${classes}">
+                        <div class="number">${day}</div>
+                        <div class="marker">${marker}</div>
+                    </div>
+                `;
+            }
+            
+            calendar.innerHTML = html;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            if (!geminiApiKey) {
+                addAIMessage('⚠️ Pehle API key set karein! Settings icon par click karke Gemini API key add karein.');
+                return;
+            }
+            
+            addUserMessage(message);
+            input.value = '';
+            input.style.height = 'auto';
+            
+            showTypingIndicator();
+            
+            await getGeminiResponse(message);
+        }
+
+        function sendQuickMessage(message) {
+            document.getElementById('chatInput').value = message;
+            sendMessage();
+        }
+
+        function addUserMessage(text) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user';
+            messageDiv.innerHTML = `
+                <div class="message-content">${text}</div>
+                <div class="message-time">${getCurrentTime()}</div>
+            `;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function addAIMessage(text) {
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            const typingIndicator = document.querySelector('.typing-indicator');
+            if (typingIndicator) {
+                typingIndicator.parentElement.remove();
+            }
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai';
+            messageDiv.innerHTML = `
+                <div class="message-content">${text}</div>
+                <div class="message-time">${getCurrentTime()}</div>
+            `;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai';
+            typingDiv.innerHTML = `
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        async function getGeminiResponse(userMessage) {
+            try {
+                const bmiCategory = getBMICategory(userData.bmi);
+                const context = `
+You are Sakhi, a caring and knowledgeable AI health assistant for women. You can respond in both Hindi and English, mixing them naturally like how people talk in India.
+
+User Information:
+- Name: ${userData.name}
+- Age: ${userData.age}
+- Height: ${userData.height} cm
+- Weight: ${userData.weight} kg
+- BMI: ${userData.bmi} (${bmiCategory})
+- Last Period: ${userData.lastPeriodDate}
+- Cycle Length: ${userData.cycleLength} days
+- Period Duration: ${userData.periodDuration} days
+- Current Symptoms: ${selectedSymptoms.join(', ') || 'None reported'}
+
+Important guidelines:
+1. Be warm, friendly, and empathetic
+2. Use Hinglish (mix of Hindi and English) naturally
+3. Give accurate health advice
+4. Be supportive about periods and women's health
+5. Suggest seeing a doctor for serious symptoms
+6. Keep responses conversational and not too long
+7. Use emojis appropriately to make messages friendly
+8. If asked about BMI, provide insights based on the category
+9. Give diet and exercise suggestions based on BMI if relevant
+
+User's message: ${userMessage}
+
+Respond in a helpful, caring way. If they ask about their period dates or BMI, use the information provided above.
+`;
+
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${geminiApiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: context
+                            }]
+                        }]
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('API request failed');
+                }
+
+                const data = await response.json();
+                const aiResponse = data.candidates[0].content.parts[0].text;
+                
+                addAIMessage(aiResponse);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                addAIMessage('❌ Sorry! Kuch technical problem ho gayi. Kripya API key check karein ya baad mein try karein.');
+            }
+        }
+
+        function handleChatEnter(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function openApiSettings() {
+            document.getElementById('apiModal').classList.add('active');
+            if (geminiApiKey) {
+                document.getElementById('geminiApiKey').value = geminiApiKey;
+            }
+        }
+
+        function closeApiSettings() {
+            document.getElementById('apiModal').classList.remove('active');
+        }
+
+        function saveApiKey() {
+            const apiKey = document.getElementById('geminiApiKey').value.trim();
+            
+            if (!apiKey) {
+                alert('Kripya API key enter karein!');
+                return;
+            }
+            
+            geminiApiKey = apiKey;
+            closeApiSettings();
+            
+            addAIMessage('✅ API key successfully saved! Ab aap mujhse baat kar sakti hain. Koi bhi sawaal puchhein!');
+        }
+
+        function exportToExcel() {
+            const lastPeriod = new Date(userData.lastPeriodDate);
+            const today = new Date();
+            const daysSinceLastPeriod = Math.floor((today - lastPeriod) / (1000 * 60 * 60 * 24));
+            const cycleDay = (daysSinceLastPeriod % userData.cycleLength) + 1;
+            
+            const nextPeriod = new Date(lastPeriod);
+            nextPeriod.setDate(lastPeriod.getDate() + userData.cycleLength);
+            
+            const ovulationDate = new Date(nextPeriod);
+            ovulationDate.setDate(nextPeriod.getDate() - 14);
+            
+            const bmiCategory = getBMICategory(userData.bmi);
+            
+            const wb = XLSX.utils.book_new();
+            
+            const personalData = [
+                ['FemCare - Health Report'],
+                ['Generated on: ' + new Date().toLocaleString()],
+                [],
+                ['Personal Information'],
+                ['Name', userData.name],
+                ['Email', userData.email],
+                ['Age', userData.age + ' years'],
+                ['Height', userData.height + ' cm'],
+                ['Weight', userData.weight + ' kg'],
+                ['BMI', userData.bmi],
+                ['BMI Category', bmiCategory],
+                ['Ideal Weight Range', calculateIdealWeight(userData.height)],
+            ];
+            
+            const ws1 = XLSX.utils.aoa_to_sheet(personalData);
+            XLSX.utils.book_append_sheet(wb, ws1, 'Personal Info');
+            
+            const periodData = [
+                ['Period Tracking Data'],
+                [],
+                ['Last Period Date', formatDate(lastPeriod)],
+                ['Next Period Date', formatDate(nextPeriod)],
+                ['Cycle Length', userData.cycleLength + ' days'],
+                ['Period Duration', userData.periodDuration + ' days'],
+                ['Current Cycle Day', cycleDay],
+                ['Ovulation Date', formatDate(ovulationDate)],
+                [],
+                ['Phase Information'],
+                ['Current Phase', document.getElementById('currentPhaseDisplay').textContent],
+            ];
+            
+            const ws2 = XLSX.utils.aoa_to_sheet(periodData);
+            XLSX.utils.book_append_sheet(wb, ws2, 'Period Tracking');
+            
+            const symptomsData = [
+                ['Current Symptoms'],
+                [],
+                ['Date', new Date().toLocaleDateString()],
+                ['Symptoms Count', selectedSymptoms.length],
+                [],
+                ['Symptom', 'Status'],
+            ];
+            
+            if (selectedSymptoms.length > 0) {
+                selectedSymptoms.forEach(symptom => {
+                    symptomsData.push([symptom, 'Active']);
+                });
+            } else {
+                symptomsData.push(['No symptoms reported', '-']);
+            }
+            
+            const ws3 = XLSX.utils.aoa_to_sheet(symptomsData);
+            XLSX.utils.book_append_sheet(wb, ws3, 'Symptoms');
+            
+            const recommendations = [
+                ['Health Recommendations Based on BMI'],
+                [],
+                ['BMI', userData.bmi],
+                ['Category', bmiCategory],
+                [],
+                ['Recommendations'],
+            ];
+            
+            if (bmiCategory === 'Underweight') {
+                recommendations.push(['1. Protein-rich diet lein (eggs, dairy, nuts)']);
+                recommendations.push(['2. Healthy fats include karein (avocado, olive oil)']);
+                recommendations.push(['3. Strength training exercises karein']);
+                recommendations.push(['4. Regular meals aur snacks lein']);
+            } else if (bmiCategory === 'Normal') {
+                recommendations.push(['1. Balanced diet maintain karein']);
+                recommendations.push(['2. Regular exercise continue karein (30 min daily)']);
+                recommendations.push(['3. Adequate hydration maintain karein']);
+                recommendations.push(['4. Good sleep schedule follow karein']);
+            } else if (bmiCategory === 'Overweight' || bmiCategory === 'Obese') {
+                recommendations.push(['1. Calorie intake control karein']);
+                recommendations.push(['2. Daily 45-60 min exercise karein']);
+                recommendations.push(['3. Processed foods aur sugar kam karein']);
+                recommendations.push(['4. Portion control practice karein']);
+                recommendations.push(['5. Nutritionist se consult karein']);
+            }
+            
+            const ws4 = XLSX.utils.aoa_to_sheet(recommendations);
+            XLSX.utils.book_append_sheet(wb, ws4, 'Recommendations');
+            
+            const fileName = `FemCare_Report_${userData.name}_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            
+            alert('✅ Excel file successfully downloaded!');
+        }
+
+        function refreshData() {
+            calculateCycleInfo();
+            updateBMIDisplay();
+            generateCalendar();
+            
+            const btn = event.target;
+            btn.style.transform = 'rotate(360deg)';
+            btn.style.transition = 'transform 0.5s';
+            setTimeout(() => {
+                btn.style.transform = 'rotate(0deg)';
+            }, 500);
+        }
+
+        function logout() {
+            if (confirm('Kya aap logout karna chahti hain?')) {
+                userData = {};
+                selectedSymptoms = [];
+                
+                document.getElementById('dashboard').style.display = 'none';
+                document.getElementById('loginPage').style.display = 'flex';
+                document.getElementById('loginForm').reset();
+                document.getElementById('signupForm').reset();
+                showLoginForm();
+                
+                document.getElementById('chatMessages').innerHTML = `
+                    <div class="message ai">
+                        <div class="message-content">
+                            Namaste! Main Sakhi hun, aapki AI health buddy! Main aapki periods, health, symptoms, BMI aur wellbeing ke baare mein koi bhi sawaal ka jawab de sakti hun. Aap mujhse Hindi ya English mein baat kar sakti hain. Kaise madad kar sakti hun aapki?
+                        </div>
+                        <div class="message-time">${getCurrentTime()}</div>
+                    </div>
+                `;
+                
+                document.querySelectorAll('.symptom-btn').forEach(btn => btn.classList.remove('active'));
+                document.getElementById('symptomCount').textContent = '0 Selected';
+            }
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('apiModal');
+            if (event.target === modal) {
+                closeApiSettings();
+            }
+        }
+    </script>
+</body>
+</html>
